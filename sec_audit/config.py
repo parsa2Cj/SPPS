@@ -12,6 +12,7 @@ SECURITY_HEADERS_RULES = {
         "severity": "HIGH",
         "cwe": "CWE-319",
         "cvss": 7.5,
+        "owasp": "A04:2025-Cryptographic Failures",
         "description": "HTTP Strict Transport Security (HSTS) informs browsers that the site should only be accessed using HTTPS.",
         "remediation": "Add 'Strict-Transport-Security: max-age=31536000; includeSubDomains; preload' to web server response headers.",
         "reference": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Strict-Transport-Security",
@@ -21,8 +22,9 @@ SECURITY_HEADERS_RULES = {
         "severity": "HIGH",
         "cwe": "CWE-1021",
         "cvss": 7.5,
+        "owasp": "A02:2025-Security Misconfiguration",
         "description": "Content-Security-Policy helps prevent Cross-Site Scripting (XSS), clickjacking, and other code injection attacks.",
-        "remediation": "Define a robust CSP header (e.g. Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; object-src 'none'; base-uri 'self';).",
+        "remediation": "Define a strict CSP header (e.g. Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; object-src 'none'; base-uri 'self';).",
         "reference": "https://developer.mozilla.org/en-US/docs/Web/HTTP/CSP",
     },
     "X-Content-Type-Options": {
@@ -30,6 +32,7 @@ SECURITY_HEADERS_RULES = {
         "severity": "MEDIUM",
         "cwe": "CWE-693",
         "cvss": 5.3,
+        "owasp": "A02:2025-Security Misconfiguration",
         "description": "The X-Content-Type-Options: nosniff header prevents MIME-sniffing away from the declared content-type.",
         "remediation": "Add 'X-Content-Type-Options: nosniff' header to all HTTP responses.",
         "reference": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/X-Content-Type-Options",
@@ -39,6 +42,7 @@ SECURITY_HEADERS_RULES = {
         "severity": "MEDIUM",
         "cwe": "CWE-1021",
         "cvss": 5.3,
+        "owasp": "A02:2025-Security Misconfiguration",
         "description": "X-Frame-Options prevents clickjacking by restricting frame/iframe rendering.",
         "remediation": "Add 'X-Frame-Options: SAMEORIGIN' or 'X-Frame-Options: DENY' to your web server headers.",
         "reference": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/X-Frame-Options",
@@ -48,6 +52,7 @@ SECURITY_HEADERS_RULES = {
         "severity": "LOW",
         "cwe": "CWE-200",
         "cvss": 3.1,
+        "owasp": "A02:2025-Security Misconfiguration",
         "description": "Referrer-Policy controls how much referrer information is leaked with outgoing requests.",
         "remediation": "Add 'Referrer-Policy: strict-origin-when-cross-origin' or 'no-referrer' to your headers.",
         "reference": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Referrer-Policy",
@@ -57,6 +62,7 @@ SECURITY_HEADERS_RULES = {
         "severity": "LOW",
         "cwe": "CWE-693",
         "cvss": 3.1,
+        "owasp": "A02:2025-Security Misconfiguration",
         "description": "Permissions-Policy allows declaring which browser features (camera, microphone, geolocation) are enabled.",
         "remediation": "Add 'Permissions-Policy: camera=(), microphone=(), geolocation=()' to restrict unused browser features.",
         "reference": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Permissions-Policy",
@@ -99,7 +105,13 @@ SAST_EXTENSIONS = {
 IGNORE_DIRS = {
     "node_modules", ".git", ".idea", ".vscode", "venv", ".venv", 
     "env", "__pycache__", "dist", "build", "vendor", ".next", ".nuxt",
-    "target", ".turbo"
+    "target", ".turbo", "ReleaseBundle", "ReleaseOutput", "target_build",
+    "target_cli", "target_rel", "uro_studio.dist", "uro_studio.onefile-build",
+    "bin", "obj", "out", ".output", "coverage", ".pytest_cache",
+    # Third-party vendor and library directories
+    "libs", "lib", "third_party", "thirdparty", "bower_components",
+    # Generated test outputs, reports, and unit test suites
+    "reports", "tests", "test", "__tests__"
 }
 
 # License classification for SCA

@@ -29,8 +29,12 @@ class HTMLReporter:
             stats=self.result.stats,
             detected_tech=self.result.detected_tech,
             license_summary=self.result.license_summary,
+            volume_metrics=self.result.volume_metrics.to_dict(),
+            pillar_scores=self.result.pillar_scores.to_dict(),
             findings=[f.to_dict() for f in self.result.findings],
         )
 
-        with open(output_path, "w", encoding="utf-8") as f:
+        target_path = os.path.abspath(output_path)
+        os.makedirs(os.path.dirname(target_path), exist_ok=True)
+        with open(target_path, "w", encoding="utf-8") as f:
             f.write(rendered)

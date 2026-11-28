@@ -19,11 +19,31 @@ reports/
 *.json
 *.sarif
 !sec_audit/reporting/templates/*.html
+*.log
+*.tmp
+scratch/
+
+# Build & Test artifacts
+dist/
+build/
+*.egg-info/
+.pytest_cache/
+.coverage
+htmlcov/
+*.bak
 
 # IDE & OS files
 .idea/
 .vscode/
 *.swp
 *.swo
+*.sublime-project
+*.sublime-workspace
 .DS_Store
 Thumbs.db
+desktop.ini
+*.bak
+*.patch
+*.orig
+chat_docs.md
+METHODOLOGY_CRITIQUE_AND_ROADMAP.md

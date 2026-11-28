@@ -3,6 +3,7 @@ OASIS SARIF (Static Analysis Results Interchange Format) v2.1.0 Reporter
 Enables native integration with GitHub Code Scanning, GitLab Security Dashboards, and CI/CD pipelines.
 """
 
+import os
 import json
 from typing import Dict, Any
 from ..models import ScanResult, Severity
@@ -30,10 +31,13 @@ class SARIFReporter:
         results = []
 
         for f in self.result.findings:
-            rule_id = f.cwe_id or f.title.replace(" ", "_")
+            # Generate a distinct rule_id to prevent metadata collision between findings
+            clean_title_slug = f.title.replace(" ", "_")
+            rule_id = f"{f.cwe_id}_{clean_title_slug}" if f.cwe_id else clean_title_slug
+
             if rule_id not in rule_indices:
                 rule_indices[rule_id] = len(rules)
-                rules.append({
+                rule_entry = {
                     "id": rule_id,
                     "name": f.title,
                     "shortDescription": {"text": f.title},
@@ -43,20 +47,24 @@ class SARIFReporter:
                         "text": f"Remediation:\n{f.remediation}",
                         "markdown": f"**Remediation:**\n{f.remediation}",
                     },
-                })
+                }
+                if f.cwe_id:
+                    rule_entry["properties"] = {"cwe": f.cwe_id}
+                rules.append(rule_entry)
 
             rule_idx = rule_indices[rule_id]
 
-            # Parse location (filepath:line)
+            # Parse location (filepath:line), handling Windows drive letters (e.g. C:\path\file:10)
             file_uri = "index.html"
             line_num = 1
             if f.location:
                 if ":" in f.location:
-                    parts = f.location.split(":")
-                    file_uri = parts[0].replace("\\", "/")
-                    try:
-                        line_num = int(parts[1])
-                    except ValueError:
+                    loc_path, loc_line = f.location.rsplit(":", 1)
+                    if loc_line.isdigit():
+                        file_uri = loc_path.replace("\\", "/")
+                        line_num = max(1, int(loc_line))
+                    else:
+                        file_uri = f.location.replace("\\", "/")
                         line_num = 1
                 else:
                     file_uri = f.location.replace("\\", "/")
@@ -79,7 +87,15 @@ class SARIFReporter:
                         }
                     }
                 ],
+                "properties": {
+                    "closure_state": f.closure_state,
+                    "cvss_score": f.cvss_score,
+                },
             }
+            if f.poc_curl:
+                result_entry["properties"]["poc_curl"] = f.poc_curl
+            if f.counterevidence:
+                result_entry["properties"]["counterevidence"] = f.counterevidence
             results.append(result_entry)
 
         sarif_data: Dict[str, Any] = {
@@ -100,5 +116,7 @@ class SARIFReporter:
             ],
         }
 
-        with open(filepath, "w", encoding="utf-8") as out:
+        target_path = os.path.abspath(filepath)
+        os.makedirs(os.path.dirname(target_path), exist_ok=True)
+        with open(target_path, "w", encoding="utf-8") as out:
             json.dump(sarif_data, out, indent=2, ensure_ascii=False)
